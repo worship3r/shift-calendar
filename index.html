@@ -299,8 +299,11 @@ textarea{width:100%;min-height:96px;font-size:18px;padding:12px;border-radius:12
 .dsv{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:middle}
 @media (min-width:421px){ .aicons{gap:5px} .aicons button{width:38px;height:38px;font-size:19px} }
 .aicons button.on{border-color:var(--accent);background:#eef4ff}
-.aopts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 2px 4px;font-size:14px;color:var(--sub)}
-.aopts label{display:flex;align-items:center;gap:5px} .aopts input{width:18px;height:18px;accent-color:var(--ink)}
+.achk{display:flex;align-items:center;gap:3px;font-size:12.5px;color:var(--sub);white-space:nowrap;letter-spacing:-.3px}
+.achk input{width:16px;height:16px;margin:0;accent-color:var(--ink)}
+.achk-r{margin-left:auto}
+#annPage .arow.wrap{gap:5px;column-gap:6px}
+#annPage .arow.wrap .rsel{padding:7px 2px;font-size:14.5px}
 .alist .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px;color:var(--sub)}
 .alist .ic .dsv{width:20px;height:20px}
 .alist .mv{border:0;background:none;color:var(--sub);font-size:16px;width:26px;height:30px;padding:0}
@@ -476,8 +479,8 @@ textarea{width:100%;min-height:96px;font-size:18px;padding:12px;border-radius:12
     <div class="arow" style="margin-bottom:8px"><input class="cfield" id="aName" maxlength="20" placeholder="예) 엄마 생신, 월급날" style="margin:0;flex:1;min-width:0">
       <select id="aRep" class="rsel" aria-label="반복"><option value="y">매년</option><option value="m">매월</option><option value="w">매주</option><option value="o">한번</option></select></div>
     <div class="arow wrap"><select id="aY" class="rsel"></select><select id="aM" class="rsel"></select><select id="aD" class="rsel"></select>
-      <label class="lunt" id="aLunW">음력<input type="checkbox" class="tog" id="aLun"></label></div>
-    <div class="aopts"><label id="aBkW"><input type="checkbox" id="aBk">주말·공휴일이면 앞당기기</label><label><input type="checkbox" id="aIo">달력엔 아이콘만</label></div>
+      <label class="achk" id="aLunW"><input type="checkbox" id="aLun">음력</label>
+      <label class="achk achk-r" title="달력 칸에는 이름 없이 아이콘만 보여요"><input type="checkbox" id="aIo">아이콘만</label></div>
     <div class="row2" style="margin-top:8px"><button id="aCancel" style="display:none">취소</button><button id="aAdd">추가</button></div>
   </div>
   <div class="box"><h3>저장한 디데이</h3><div id="aList"></div></div>
@@ -1237,7 +1240,7 @@ function getAnn(){
     if (p.length === 5){ const [c, y, m, d, n] = p; return {rep: 'o', cal: c[1] === 'l' ? 'l' : 's', y: +y, m: +m, d: +d, icon: '', name: n}; }
     const [c, y, m, d, icon, ...n] = p;
     const op = c.slice(2);
-    return {rep: 'yomw'.includes(c[0]) ? c[0] : 'y', cal: c[1] === 'l' ? 'l' : 's', y: +y || 0, m: +m, d: +d, icon: icon || '', name: n.join('|'), bk: op.includes('b'), io: op.includes('i')};
+    return {rep: 'yomw'.includes(c[0]) ? c[0] : 'y', cal: c[1] === 'l' ? 'l' : 's', y: +y || 0, m: +m, d: +d, icon: icon || '', name: n.join('|'), bk: (op.includes('b') || icon === '💰') && c[0] !== 'w', io: op.includes('i')};   // ₩(월급)은 자동 앞당김
   }).filter(a => a.m >= 1 && a.m <= 12 && a.d >= 1 && a.d <= 31 && a.name);
 }
 function setAnn(list){
@@ -1293,7 +1296,7 @@ function annNext(a){
 const WD = ['일','월','화','수','목','금','토'];
 function annWhen(a){
   if (a.rep === 'o') return `${a.cal === 'l' ? '음력 ' : ''}${a.y}.${a.m}.${a.d}`;
-  if (a.rep === 'm') return `매월 ${a.d}일${a.bk ? ' · 쉬는 날이면 앞당김' : ''}`;
+  if (a.rep === 'm') return `매월 ${a.d}일${a.bk ? ' · 쉬는 날이면 전 평일' : ''}`;
   if (a.rep === 'w') return `매주 ${WD[new Date(a.y, a.m - 1, a.d).getDay()]}요일`;
   const yrs = a.y ? T.y - a.y + (annNext(a) && +annNext(a).slice(0, 4) > T.y ? 1 : 0) : 0;
   return `매년 ${a.cal === 'l' ? '음력 ' : ''}${a.m}/${a.d}${a.y ? ` · ${a.y}년부터${yrs > 0 ? ` · ${yrs}년째` : ''}` : ''}`;
@@ -1303,8 +1306,7 @@ function drawAnnForm(){
   document.getElementById('aIcons').innerHTML = ANN_ICONS.map(ic => `<button data-ic="${ic}" class="${ic === aIcon ? 'on' : ''}" style="background:${icTint(ic)}">${icSvg(ic)}</button>`).join('');
   document.getElementById('aLun').checked = aCal === 'l';
   document.getElementById('aRep').value = aRep;
-  document.getElementById('aBk').checked = aBk; document.getElementById('aIo').checked = aIo;
-  document.getElementById('aBkW').style.display = aRep === 'w' ? 'none' : '';
+  document.getElementById('aIo').checked = aIo;
   document.getElementById('aLunW').style.display = aRep === 'y' ? '' : 'none';   // 음력은 매년만
   const ySel = document.getElementById('aY'), mSel = document.getElementById('aM'), dSel = document.getElementById('aD');
   const yv = ySel.value || T.y, mv = mSel.value || (T.m + 1), dv = dSel.value || T.d;
@@ -1327,14 +1329,13 @@ document.getElementById('aBack').onclick = () => { document.getElementById('annP
 document.getElementById('aIcons').onclick = e => { const b = e.target.closest('[data-ic]'); if (!b) return; aIcon = b.dataset.ic; drawAnnForm(); };
 document.getElementById('aLun').onchange = e => { aCal = e.target.checked ? 'l' : 's'; drawAnnForm(); };
 document.getElementById('aRep').onchange = e => { aRep = e.target.value; drawAnnForm(); };
-document.getElementById('aBk').onchange = e => { aBk = e.target.checked; };
 document.getElementById('aIo').onchange = e => { aIo = e.target.checked; };
 function annFormReset(){ aEdit = null; aBk = false; aIo = false; document.getElementById('aName').value = ''; document.getElementById('aAdd').textContent = '추가';
   document.getElementById('aTitle').textContent = '추가'; document.getElementById('aCancel').style.display = 'none'; }
 document.getElementById('aCancel').onclick = () => { annFormReset(); drawAnnList(); };
 document.getElementById('aAdd').onclick = () => {
   const name = document.getElementById('aName').value.trim(); if (!name) return alert('이름을 넣어 주세요.');
-  const list = getAnn(), item = {rep: aRep, cal: aRep === 'y' ? aCal : 's', y: +document.getElementById('aY').value, m: +document.getElementById('aM').value, d: +document.getElementById('aD').value, icon: aIcon, name, bk: aBk && aRep !== 'w', io: aIo};
+  const list = getAnn(), item = {rep: aRep, cal: aRep === 'y' ? aCal : 's', y: +document.getElementById('aY').value, m: +document.getElementById('aM').value, d: +document.getElementById('aD').value, icon: aIcon, name, bk: aIcon === '💰' && aRep !== 'w', io: aIo};   // ₩면 자동 앞당김
   if (aEdit != null && list[aEdit]) list[aEdit] = item; else list.push(item);
   setAnn(list); annFormReset(); drawAnnList();
 };
