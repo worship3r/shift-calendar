@@ -299,6 +299,8 @@ textarea{width:100%;min-height:96px;font-size:18px;padding:12px;border-radius:12
 .dsv{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:middle}
 @media (min-width:421px){ .aicons{gap:5px} .aicons button{width:38px;height:38px;font-size:19px} }
 .aicons button.on{border-color:var(--accent);background:#eef4ff}
+.aopts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 2px 4px;font-size:14px;color:var(--sub)}
+.aopts label{display:flex;align-items:center;gap:5px} .aopts input{width:18px;height:18px;accent-color:var(--ink)}
 .alist .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px;color:var(--sub)}
 .alist .ic .dsv{width:20px;height:20px}
 .alist .mv{border:0;background:none;color:var(--sub);font-size:16px;width:26px;height:30px;padding:0}
@@ -472,9 +474,10 @@ textarea{width:100%;min-height:96px;font-size:18px;padding:12px;border-radius:12
   <div class="box"><h3 id="aTitle">추가</h3>
     <div class="aicons" id="aIcons"></div>
     <div class="arow" style="margin-bottom:8px"><input class="cfield" id="aName" maxlength="20" placeholder="예) 엄마 생신, 월급날" style="margin:0;flex:1;min-width:0">
-      <select id="aRep" class="rsel" aria-label="반복"><option value="y">매년</option><option value="o">한 번</option><option value="m">매월</option><option value="w">매주</option></select></div>
+      <select id="aRep" class="rsel" aria-label="반복"><option value="y">매년</option><option value="m">매월</option><option value="w">매주</option><option value="o">한번</option></select></div>
     <div class="arow wrap"><select id="aY" class="rsel"></select><select id="aM" class="rsel"></select><select id="aD" class="rsel"></select>
       <label class="lunt" id="aLunW">음력<input type="checkbox" class="tog" id="aLun"></label></div>
+    <div class="aopts"><label id="aBkW"><input type="checkbox" id="aBk">주말·공휴일이면 앞당기기</label><label><input type="checkbox" id="aIo">달력엔 아이콘만</label></div>
     <div class="row2" style="margin-top:8px"><button id="aCancel" style="display:none">취소</button><button id="aAdd">추가</button></div>
   </div>
   <div class="box"><h3>저장한 디데이</h3><div id="aList"></div></div>
@@ -906,7 +909,7 @@ function renderMy(){
           const tm = ctmGet(day)[t.id];
           return `<div class="lv cnt" style="color:${lvFg(t.color)};--ac:${t.color}">${esc(t.name)}<span class="cw"> </span>${nth}<span class="cw">회차</span>${tm ? ' ' + ctmTxt(tm) : ''}</div>`; }
         return `<div class="lv" style="background:${lvGrad(t.color)};color:${lvFg(t.color)};--ac:${t.color}">${esc(t.name)} ${fmtDH(l.n)}</div>`; }).join('')}
-      ${annOn(k).map(a => `<div class="ml an${a.icon ? ' hasic' : ''}">${a.icon ? `<i>${esc(a.icon)}</i>` : ''}${esc(a.name)}</div>`).join('')}
+      ${annOn(k).filter(a => !a.io).map(a => `<div class="ml an${a.icon ? ' hasic' : ''}"${a.icon && ANN_SVG[a.icon] ? ` style="color:${icText(a.icon)}"` : ''}>${a.icon ? `<i>${esc(a.icon)}</i>` : ''}${esc(a.name)}</div>`).join('')}
       ${parseMemo(day.memo).map(r => `<div class="ml">${r.t?`<b>${hhmm(r.t)}</b> `:''}${esc(r.x)}</div>`).join('')}
 
     </div>`;
@@ -1196,19 +1199,31 @@ document.getElementById('sTeam').onclick = e => { const b = e.target.closest('[d
 // ───── 디데이. 저장: S.an0, S.an1 … = "<반복><달력>|년|월|일|아이콘|이름"
 //   반복 y 매년 · o 한 번 · m 매월 · w 매주, 달력 s 양력 · l 음력 (예: "ys|2014|11|30|💍|결혼기념일")
 //   예전 형식("s|월|일|이름", "os|년|월|일|이름")도 읽음. 짧은 글자라 Worker 그대로 저장됨
-const ANN_ICONS = ['🎂','🎁','💍','💰','❤️','✈️','📝','🏥','⭐'];   // 🎂 우리 생일, 🎁 부모님 생신 (저장값은 이 글자, 화면은 아래 선 아이콘)
+// 18개: 사람·기념 / 돈 / 이동·집 / 건강 / 일·공부 / 기타 (운동 아이콘이 녹색이라 디데이에는 녹색을 쓰지 않음)
+const ANN_ICONS = ['🎂','🎁','💍','🌸','💰','💳','✈️','🏠','⭐'];   // 2026-11-30 사용자: 9개(접은 화면 한 줄). 뺀 아이콘의 그림은 남겨 둬서 예전 디데이도 그대로 보임
 // 직접 그린 선 아이콘 [색, 그림]
 const ANN_SVG = {
   '🎂': ['#e64980', '<path d="M4 20.5h16M5.5 20.5v-6.2a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6.2M5.5 16.3c1.6 1 3.2 1 4.8 0s3.2-1 4.8 0 2.8 1 3.4.4M12 12.3V9"/><path d="M12 6.6c.9-.7.9-1.8 0-2.8-.9 1-.9 2.1 0 2.8z"/>'],
-  '🎁': ['#d6336c', '<rect x="4" y="10.5" width="16" height="9.5" rx="1.5"/><rect x="3" y="7" width="18" height="3.5" rx="1"/><path d="M12 7v13M12 7c-1.6-2.8-5.2-3-5.2-1.1S9.8 7 12 7zm0 0c1.6-2.8 5.2-3 5.2-1.1S14.2 7 12 7z"/>'],
+  '🎁': ['#f76707', '<rect x="4" y="10.5" width="16" height="9.5" rx="1.5"/><rect x="3" y="7" width="18" height="3.5" rx="1"/><path d="M12 7v13M12 7c-1.6-2.8-5.2-3-5.2-1.1S9.8 7 12 7zm0 0c1.6-2.8 5.2-3 5.2-1.1S14.2 7 12 7z"/>'],
   '💍': ['#7048e8', '<circle cx="12" cy="15" r="5.5"/><path d="M9.5 6.5 12 3.5l2.5 3L12 9.5z"/>'],
-  '💰': ['#2f9e44', '<circle cx="12" cy="12" r="8.5"/><path d="M8 8.8l1.6 6.4L12 10l2.4 5.2L16 8.8M7.3 12h9.4"/>'],
   '❤️': ['#e03131', '<path d="M12 19.5s-7-4.3-7-9.4A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.1c0 5.1-7 9.4-7 9.4z"/>'],
+  '🌸': ['#f06595', '<circle cx="12" cy="12" r="2.2"/><path d="M12 9.8c-1.6-2.6-.8-5.3 0-5.8.8.5 1.6 3.2 0 5.8zM14.2 12c2.6-1.6 5.3-.8 5.8 0-.5.8-3.2 1.6-5.8 0zM12 14.2c1.6 2.6.8 5.3 0 5.8-.8-.5-1.6-3.2 0-5.8zM9.8 12c-2.6 1.6-5.3.8-5.8 0 .5-.8 3.2-1.6 5.8 0z"/>'],
+  '💰': ['#b7791f', '<circle cx="12" cy="12" r="8.5"/><path d="M8 8.8l1.6 6.4L12 10l2.4 5.2L16 8.8M7.3 12h9.4"/>'],
+  '💳': ['#3b5bdb', '<rect x="3" y="6" width="18" height="12.5" rx="2.2"/><path d="M3 10.3h18M7 15h4"/>'],
   '✈️': ['#1c7ed6', '<path d="M20.5 3.5 3.5 10.6l6.8 2.6 2.6 6.8z"/><path d="m10.3 13.2 4.4-4.4"/>'],
-  '📝': ['#f08c00', '<path d="M5 19l.9-3.7L15.6 5.6a1.8 1.8 0 0 1 2.6 0l.2.2a1.8 1.8 0 0 1 0 2.6L8.7 18.1z"/><path d="m14 7.2 2.8 2.8M5 19h14"/>'],
-  '🏥': ['#0ca678', '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.2v7.6M8.2 12h7.6"/>'],
-  '⭐': ['#f59f00', '<path d="m12 3.8 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/>']
+  '🚗': ['#5c7080', '<path d="M5 16V12l1.8-4.2A2 2 0 0 1 8.6 6.6h6.8a2 2 0 0 1 1.8 1.2L19 12v4"/><path d="M3.8 16h16.4M5 12h14"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/>'],
+  '🏠': ['#a61e4d', '<path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.2 9.6V20h11.6V9.6M10 20v-5h4v5"/>'],
+  '🏥': ['#1098ad', '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.2v7.6M8.2 12h7.6"/>'],
+  '💊': ['#ae3ec9', '<path d="M10.1 18.6a4.3 4.3 0 0 1-6.1-6.1l6.5-6.5a4.3 4.3 0 0 1 6.1 6.1z"/><path d="m7.2 9.3 5.9 5.9"/>'],
+  '📝': ['#868e96', '<path d="M5 19l.9-3.7L15.6 5.6a1.8 1.8 0 0 1 2.6 0l.2.2a1.8 1.8 0 0 1 0 2.6L8.7 18.1z"/><path d="m14 7.2 2.8 2.8M5 19h14"/>'],
+  '🎓': ['#0b7285', '<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6V16c1.6 1.6 3.4 2.2 5.5 2.2s3.9-.6 5.5-2.2v-4.4M21.5 9.5v5"/>'],
+  '💼': ['#343a40', '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17"/>'],
+  '🔔': ['#e67700', '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'],
+  '🐾': ['#8d5524', '<circle cx="7.3" cy="9.3" r="1.7"/><circle cx="12" cy="6.8" r="1.7"/><circle cx="16.7" cy="9.3" r="1.7"/><path d="M8 17.2c0-2.4 1.8-4.7 4-4.7s4 2.3 4 4.7c0 1.5-1.2 2.3-2.5 2.3-.6 0-1-.3-1.5-.3s-.9.3-1.5.3C9.2 19.5 8 18.7 8 17.2z"/>'],
+  '⭐': ['#f2b705', '<path d="m12 3.8 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/>']
 };
+// 글씨 색: 아이콘 색을 조금 진하게 (노랑 같은 밝은 색도 잘 읽히게)
+const icText = ic => ANN_SVG[ic] ? mixC(ANN_SVG[ic][0], '#000000', 0.22) : '';
 // 선 아이콘 그리기 (없는 글자면 그대로)
 function icSvg(ic, cls = ''){
   const v = ANN_SVG[ic]; if (!v) return ic ? `<span class="${cls}">${esc(ic)}</span>` : '';
@@ -1221,12 +1236,13 @@ function getAnn(){
     if (p[0].length === 1){ const [cal, m, d, ...n] = p; return {rep: 'y', cal: cal === 'l' ? 'l' : 's', y: 0, m: +m, d: +d, icon: '', name: n.join('|')}; }
     if (p.length === 5){ const [c, y, m, d, n] = p; return {rep: 'o', cal: c[1] === 'l' ? 'l' : 's', y: +y, m: +m, d: +d, icon: '', name: n}; }
     const [c, y, m, d, icon, ...n] = p;
-    return {rep: 'yomw'.includes(c[0]) ? c[0] : 'y', cal: c[1] === 'l' ? 'l' : 's', y: +y || 0, m: +m, d: +d, icon: icon || '', name: n.join('|')};
+    const op = c.slice(2);
+    return {rep: 'yomw'.includes(c[0]) ? c[0] : 'y', cal: c[1] === 'l' ? 'l' : 's', y: +y || 0, m: +m, d: +d, icon: icon || '', name: n.join('|'), bk: op.includes('b'), io: op.includes('i')};
   }).filter(a => a.m >= 1 && a.m <= 12 && a.d >= 1 && a.d <= 31 && a.name);
 }
 function setAnn(list){
   Object.keys(S).filter(k => /^an\d+$/.test(k)).forEach(k => delete S[k]);
-  list.forEach((a, i) => S['an' + i] = `${a.rep}${a.rep === 'm' || a.rep === 'w' ? 's' : a.cal}|${a.y || 0}|${a.m}|${a.d}|${a.icon || ''}|${a.name.slice(0, 20).replace(/\|/g, ' ')}`);
+  list.forEach((a, i) => S['an' + i] = `${a.rep}${a.rep === 'm' || a.rep === 'w' ? 's' : a.cal}${a.bk && a.rep !== 'w' ? 'b' : ''}${a.io ? 'i' : ''}|${a.y || 0}|${a.m}|${a.d}|${a.icon || ''}|${a.name.slice(0, 20).replace(/\|/g, ' ')}`);
   annCache = {}; save();
 }
 // 그 해의 날짜 (매년·한 번): 양력은 그대로(2/29는 평년 2/28), 음력은 계산
@@ -1237,13 +1253,17 @@ function annDate(a, y){
   if (r && a.d === 30){ const nx = a.m === 12 ? lunarToSolar(y + 1, 1, 1) : lunarToSolar(y, a.m + 1, 1); if (nx && r.join() === nx.join()) r = lunarToSolar(y, a.m, 29); }   // 30일 없는 달은 29일
   return r ? key(r[0], r[1] - 1, r[2]) : null;
 }
+// 쉬는 날(토·일·법정 공휴일)이면 그 전 평일로
+const offDay = k => { const [y, m, d] = k.split('-').map(Number), w = new Date(y, m - 1, d).getDay(); if (w === 0 || w === 6) return true; const h = holidays(y)[k]; return !!(h && !h.company); };
+const bizBack = k => { let n = 0; while (offDay(k) && n++ < 10){ const [y, m, d] = k.split('-').map(Number); k = key(y, m - 1, d - 1); } return k; };
+const annShift = (a, k) => k && a.bk ? bizBack(k) : k;
 const annStart = a => a.y ? key(a.y, a.m - 1, Math.min(a.d, new Date(a.y, a.m, 0).getDate())) : '0000-00-00';
 let annCache = {};
 function annYearMap(y){
   if (annCache[y]) return annCache[y];
   const map = {};
   getAnn().forEach((a, i) => { if (a.rep !== 'y' && a.rep !== 'o') return;
-    for (const yy of [y - 1, y]){ const dk = annDate(a, yy); if (dk && +dk.slice(0, 4) === y) (map[dk] = map[dk] || []).push(i); } });
+    for (const yy of [y - 1, y, y + 1]){ const dk = annShift(a, annDate(a, yy)); if (dk && +dk.slice(0, 4) === y) (map[dk] = map[dk] || []).push(i); } });
   return annCache[y] = map;
 }
 // 그날 보여줄 디데이: [{icon, name}]
@@ -1251,46 +1271,53 @@ function annOn(k){
   const list = getAnn(), out = [], [y, m, d] = k.split('-').map(Number);
   (annYearMap(y)[k] || []).forEach(i => out.push(list[i]));
   list.forEach(a => {
-    if (a.rep === 'm' && k >= annStart(a) && d === Math.min(a.d, new Date(y, m, 0).getDate())) out.push(a);
+    if (a.rep === 'm' && k >= annStart(a)){
+      // 이번 달·다음 달 날짜를 (앞당기기면 앞당겨서) 비교 — 1일이 주말이면 전달 말일로 넘어올 수 있음
+      for (const [yy, mm] of [[y, m - 1], [m === 12 ? y + 1 : y, m % 12]]){
+        if (annShift(a, key(yy, mm, Math.min(a.d, new Date(yy, mm + 1, 0).getDate()))) === k){ out.push(a); break; }
+      }
+    }
     if (a.rep === 'w' && k >= annStart(a) && (dn(y, m - 1, d) - dn(a.y, a.m - 1, a.d)) % 7 === 0) out.push(a);
   });
   return out;
 }
 function annNext(a){
   const today = key(T.y, T.m, T.d), st = annStart(a);
-  if (a.rep === 'o') return annDate(a, a.y);
-  if (a.rep === 'y'){ for (const yy of [T.y - 1, T.y, T.y + 1, T.y + 2]){ const dk = annDate(a, yy); if (dk && dk >= today && dk >= st) return dk; } return null; }
+  if (a.rep === 'o') return annShift(a, annDate(a, a.y));
+  if (a.rep === 'y'){ for (const yy of [T.y - 1, T.y, T.y + 1, T.y + 2]){ const dk = annShift(a, annDate(a, yy)); if (dk && dk >= today && dk >= st) return dk; } return null; }
   const from = st > today ? st : today, [fy, fm, fd] = from.split('-').map(Number);
-  if (a.rep === 'm'){ for (let i = 0; i < 3; i++){ const yy = fy + Math.floor((fm - 1 + i) / 12), mm = (fm - 1 + i) % 12; const dk = key(yy, mm, Math.min(a.d, new Date(yy, mm + 1, 0).getDate())); if (dk >= from) return dk; } }
+  if (a.rep === 'm'){ for (let i = 0; i < 3; i++){ const yy = fy + Math.floor((fm - 1 + i) / 12), mm = (fm - 1 + i) % 12; const dk = annShift(a, key(yy, mm, Math.min(a.d, new Date(yy, mm + 1, 0).getDate()))); if (dk >= from) return dk; } }
   if (a.rep === 'w'){ const diff = dn(fy, fm - 1, fd) - dn(a.y, a.m - 1, a.d); return kOfN(dn(fy, fm - 1, fd) + ((7 - diff % 7) % 7)); }
   return null;
 }
 const WD = ['일','월','화','수','목','금','토'];
 function annWhen(a){
   if (a.rep === 'o') return `${a.cal === 'l' ? '음력 ' : ''}${a.y}.${a.m}.${a.d}`;
-  if (a.rep === 'm') return `매월 ${a.d}일`;
+  if (a.rep === 'm') return `매월 ${a.d}일${a.bk ? ' · 쉬는 날이면 앞당김' : ''}`;
   if (a.rep === 'w') return `매주 ${WD[new Date(a.y, a.m - 1, a.d).getDay()]}요일`;
   const yrs = a.y ? T.y - a.y + (annNext(a) && +annNext(a).slice(0, 4) > T.y ? 1 : 0) : 0;
   return `매년 ${a.cal === 'l' ? '음력 ' : ''}${a.m}/${a.d}${a.y ? ` · ${a.y}년부터${yrs > 0 ? ` · ${yrs}년째` : ''}` : ''}`;
 }
-let aCal = 's', aRep = 'y', aIcon = '🎂', aEdit = null;   // aEdit: 고치는 중인 디데이 번호
+let aCal = 's', aRep = 'y', aIcon = '🎂', aEdit = null, aBk = false, aIo = false;   // aEdit: 고치는 중인 디데이 번호
 function drawAnnForm(){
   document.getElementById('aIcons').innerHTML = ANN_ICONS.map(ic => `<button data-ic="${ic}" class="${ic === aIcon ? 'on' : ''}" style="background:${icTint(ic)}">${icSvg(ic)}</button>`).join('');
   document.getElementById('aLun').checked = aCal === 'l';
   document.getElementById('aRep').value = aRep;
-  document.getElementById('aLunW').style.display = (aRep === 'm' || aRep === 'w') ? 'none' : '';
+  document.getElementById('aBk').checked = aBk; document.getElementById('aIo').checked = aIo;
+  document.getElementById('aBkW').style.display = aRep === 'w' ? 'none' : '';
+  document.getElementById('aLunW').style.display = aRep === 'y' ? '' : 'none';   // 음력은 매년만
   const ySel = document.getElementById('aY'), mSel = document.getElementById('aM'), dSel = document.getElementById('aD');
   const yv = ySel.value || T.y, mv = mSel.value || (T.m + 1), dv = dSel.value || T.d;
   ySel.innerHTML = [...Array(91).keys()].map(i => T.y + 10 - i).map(y => `<option value="${y}"${+yv===y?' selected':''}>${y}년</option>`).join('');
   mSel.innerHTML = [...Array(12).keys()].map(i => `<option value="${i+1}"${+mv===i+1?' selected':''}>${i+1}월</option>`).join('');
-  dSel.innerHTML = [...Array(aCal === 'l' ? 30 : 31).keys()].map(i => `<option value="${i+1}"${+dv===i+1?' selected':''}>${i+1}일</option>`).join('');
+  dSel.innerHTML = [...Array(aCal === 'l' && aRep === 'y' ? 30 : 31).keys()].map(i => `<option value="${i+1}"${+dv===i+1?' selected':''}>${i+1}일</option>`).join('');
 }
 function drawAnnList(){
   const today = dn(T.y, T.m, T.d), list = getAnn();
   document.getElementById('aList').innerHTML = list.length ? list.map((a, i) => {
     const nx = annNext(a); let dd = '';
     if (nx){ const [y, m, d] = nx.split('-').map(Number), diff = dn(y, m - 1, d) - today; dd = diff === 0 ? 'D-day' : diff > 0 ? 'D-' + diff : 'D+' + (-diff); }
-    return `<div class="alist${aEdit === i ? ' editing' : ''}"><span class="ic" style="background:${a.icon ? icTint(a.icon) : 'var(--soft)'}">${a.icon ? icSvg(a.icon) : '◆'}</span><div class="an1" data-aed="${i}" title="눌러서 고치기"><b>${esc(a.name)}</b><small>${annWhen(a)}${nx && a.rep !== 'o' ? ` · 다음 ${+nx.slice(5,7)}/${+nx.slice(8)}` : ''}</small></div>
+    return `<div class="alist${aEdit === i ? ' editing' : ''}"><span class="ic" style="background:${a.icon ? icTint(a.icon) : 'var(--soft)'}">${a.icon ? icSvg(a.icon) : '◆'}</span><div class="an1" data-aed="${i}" title="눌러서 고치기"><b>${esc(a.name)}</b><small>${annWhen(a)}${nx && a.rep !== 'o' ? ` · 다음 ${+nx.slice(5,7)}/${+nx.slice(8)}` : ''}${a.io ? ' · 달력엔 아이콘만' : ''}</small></div>
       <span class="dd">${dd}</span><button class="mv" data-mv="${i}" data-dir="-1" aria-label="위로">↑</button><button class="mv" data-mv="${i}" data-dir="1" aria-label="아래로">↓</button><button class="x" data-adel="${i}" aria-label="지우기">×</button></div>`;
   }).join('') : '<div class="small">아직 없어요</div>';
 }
@@ -1300,12 +1327,14 @@ document.getElementById('aBack').onclick = () => { document.getElementById('annP
 document.getElementById('aIcons').onclick = e => { const b = e.target.closest('[data-ic]'); if (!b) return; aIcon = b.dataset.ic; drawAnnForm(); };
 document.getElementById('aLun').onchange = e => { aCal = e.target.checked ? 'l' : 's'; drawAnnForm(); };
 document.getElementById('aRep').onchange = e => { aRep = e.target.value; drawAnnForm(); };
-function annFormReset(){ aEdit = null; document.getElementById('aName').value = ''; document.getElementById('aAdd').textContent = '추가';
+document.getElementById('aBk').onchange = e => { aBk = e.target.checked; };
+document.getElementById('aIo').onchange = e => { aIo = e.target.checked; };
+function annFormReset(){ aEdit = null; aBk = false; aIo = false; document.getElementById('aName').value = ''; document.getElementById('aAdd').textContent = '추가';
   document.getElementById('aTitle').textContent = '추가'; document.getElementById('aCancel').style.display = 'none'; }
 document.getElementById('aCancel').onclick = () => { annFormReset(); drawAnnList(); };
 document.getElementById('aAdd').onclick = () => {
   const name = document.getElementById('aName').value.trim(); if (!name) return alert('이름을 넣어 주세요.');
-  const list = getAnn(), item = {rep: aRep, cal: (aRep === 'm' || aRep === 'w') ? 's' : aCal, y: +document.getElementById('aY').value, m: +document.getElementById('aM').value, d: +document.getElementById('aD').value, icon: aIcon, name};
+  const list = getAnn(), item = {rep: aRep, cal: aRep === 'y' ? aCal : 's', y: +document.getElementById('aY').value, m: +document.getElementById('aM').value, d: +document.getElementById('aD').value, icon: aIcon, name, bk: aBk && aRep !== 'w', io: aIo};
   if (aEdit != null && list[aEdit]) list[aEdit] = item; else list.push(item);
   setAnn(list); annFormReset(); drawAnnList();
 };
@@ -1314,7 +1343,7 @@ document.getElementById('aList').onclick = e => {
   if (del){ if (!confirm(`'${list[+del.dataset.adel].name}' 디데이를 지울까요?`)) return; list.splice(+del.dataset.adel, 1); setAnn(list); annFormReset(); drawAnnList(); return; }
   const ed = e.target.closest('[data-aed]');
   if (ed){   // 눌러서 고치기: 위 칸에 채움
-    const a = list[+ed.dataset.aed]; aEdit = +ed.dataset.aed; aIcon = a.icon || ANN_ICONS[ANN_ICONS.length - 1]; aRep = a.rep; aCal = a.cal;
+    const a = list[+ed.dataset.aed]; aEdit = +ed.dataset.aed; aIcon = a.icon || ANN_ICONS[ANN_ICONS.length - 1]; aRep = a.rep; aCal = a.cal; aBk = !!a.bk; aIo = !!a.io;
     drawAnnForm();
     document.getElementById('aY').value = a.y || T.y; document.getElementById('aM').value = a.m; document.getElementById('aD').value = a.d;
     document.getElementById('aName').value = a.name; document.getElementById('aAdd').textContent = '수정';
