@@ -50,16 +50,10 @@ button{font-family:inherit;color:inherit}
 .top{display:flex;align-items:center;gap:4px;padding:3px 5px;min-height:26px}
 .sb{position:relative;overflow:hidden;margin:1px 3px 2px;height:22px;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;
   padding-left:5px;font-size:13px;font-weight:700;letter-spacing:.3px;background:linear-gradient(90deg,var(--g1),var(--g2) 85%)}
-.sb.sm{flex:none;margin:0 0 0 auto;height:18px;min-width:20px;padding:0 3px 0 6px;font-size:11px;border-radius:4px;letter-spacing:0}
-.sb.sm::before{width:3px}
-.top .hin + .sb.sm{margin-left:6px}
 .sb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ac)}
 .sb.A{--g1:var(--Abg2);--g2:var(--Abg);color:var(--Afg);--ac:var(--A)} .sb.B{--g1:var(--Bbg2);--g2:var(--Bbg);color:var(--Bfg);--ac:var(--B)}
 .sb.C{--g1:var(--Cbg2);--g2:var(--Cbg);color:var(--Cfg);--ac:var(--C)} .sb.R{--g1:var(--Rbg2);--g2:var(--Rbg);color:var(--Rfg);--ac:var(--R)}
-body.round .sb::before{display:none}
 .sb.chg{outline:1.5px solid currentColor;outline-offset:-1.5px}
-body.round .sb{width:22px;margin:1px auto 2px;border-radius:50%;box-shadow:none;padding:0;color:#fff;font-size:12px}
-body.round .sb.A{background:var(--A)} body.round .sb.B{background:var(--B)} body.round .sb.C{background:var(--C)} body.round .sb.R{background:var(--R)}
 .hin{font-size:12px;line-height:14px;color:var(--sun);font-weight:600;min-width:0;margin-left:auto;text-align:right;word-break:keep-all}
 .cell.hd .top,.cell.hd .hn{background:#fae3e3}
 .hs{display:none}
@@ -69,11 +63,6 @@ body.round .sb.A{background:var(--A)} body.round .sb.B{background:var(--B)} body
 @media (max-width:420px){ .hin{display:none} }
 @media (min-width:421px){ .hn{display:none} }
 .hn{font-size:10px;line-height:12px;color:var(--sun);padding:0 4px 2px;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
-.stag{font-size:12px;font-weight:700;line-height:18px;min-width:20px;padding:0 4px;border-radius:5px;text-align:center;flex:none}
-.stag.A{background:var(--Abg);color:var(--Afg)} .stag.B{background:var(--Bbg);color:var(--Bfg)} .stag.C{background:var(--Cbg);color:var(--Cfg)} .stag.R{background:var(--Rbg);color:var(--Rfg)}
-body.round .stag{border-radius:50%;width:20px;padding:0;color:#fff}
-body.round .stag.A{background:var(--A)} body.round .stag.B{background:var(--B)} body.round .stag.C{background:var(--C)} body.round .stag.R{background:var(--R)}
-.stag.chg{box-shadow:inset 0 0 0 1.5px currentColor}
 .ml{font-size:12px;line-height:14px;padding:0 3px;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
 .tn{display:none}
 .ml b{font-size:11px;color:inherit;font-weight:700;margin-right:3px}
@@ -118,7 +107,6 @@ body.round .stag.A{background:var(--A)} body.round .stag.B{background:var(--B)} 
 .num{font-size:18px;font-weight:500;line-height:21px;flex:none}
 .num.su{color:var(--sun)} .num.sa{color:var(--sat)}
 .cell.today .num{background:var(--accent);color:#fff;border-radius:6px;padding:0 4px}
-.hol{font-size:10px;color:var(--sun);line-height:11px;text-align:right;word-break:keep-all;min-width:0}
 .circ{width:34px;height:34px;border-radius:50%;margin:5px auto 4px;display:grid;place-items:center;
   color:#fff;font-weight:700;font-size:16px}
 .circ.A{background:var(--A)} .circ.B{background:var(--B)} .circ.C{background:var(--C)} .circ.R{background:var(--R)}
@@ -128,29 +116,25 @@ body:not(.round) .circ.C{background:var(--Cbg);color:var(--Cfg)} body:not(.round
 body:not(.round) .circ.chg{box-shadow:inset 0 0 0 2px currentColor}
 body:not(.round) .wk .circ{width:auto;height:28px;margin:0 3px;align-self:stretch;justify-self:stretch;margin:8px 3px}
 .circ.chg{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
-.memo{font-size:12px;line-height:14px;text-align:center;padding:0 2px;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .lv::before,.sel::before,.pill::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac)}
 .lv::before{width:3px}
 .sel,.pill{position:relative;overflow:hidden}
 .pill{padding-left:14px}
 .sel{padding-left:14px}
 .lv{position:relative;overflow:hidden;font-size:13.5px;line-height:18px;text-align:center;margin:2px 3px 0;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.05);font-weight:600;padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.round .syncst{font-size:13px;white-space:nowrap}
 .syncst.ok{color:#2b8a3e} .syncst.err{color:var(--sun)}
 .cfield{width:100%;font-size:18px;padding:11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-family:inherit}
 .hashbox{font-family:monospace;font-size:12px;word-break:break-all;background:var(--soft);border-radius:8px;padding:8px;margin-top:8px;color:var(--sub)}
 .foot{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;color:var(--sub);font-size:14px}
 .foot button{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:7px 14px;font-size:15px}
-@media (max-width:420px){ .bar{gap:2px;padding-left:6px;padding-right:4px} .bar .icon{width:34px;height:40px} .bar .icon svg{width:22px;height:22px} .bar .arr{width:22px} .bar .ym{font-size:20px} .todayp{padding:2px 8px;font-size:13px} .hol{word-break:break-all;font-size:9px;line-height:10px} .ml{margin-top:2px;font-size:13.5px;line-height:16px;padding:0 2px;letter-spacing:-.5px;overflow-wrap:normal;word-break:keep-all;overflow:hidden} .ml b{font-size:13px;margin-right:2px} }
+@media (max-width:420px){ .bar{gap:2px;padding-left:6px;padding-right:4px} .bar .icon{width:34px;height:40px} .bar .icon svg{width:22px;height:22px} .bar .arr{width:22px} .bar .ym{font-size:20px} .todayp{padding:2px 8px;font-size:13px} .ml{margin-top:2px;font-size:13.5px;line-height:16px;padding:0 2px;letter-spacing:-.5px;overflow-wrap:normal;word-break:keep-all;overflow:hidden} .ml b{font-size:13px;margin-right:2px} }
 @media (min-width:600px){
   body:not(.round) .circ{height:34px;font-size:19px;margin:4px 8px}
   .cell{height:var(--rowh,124px)} .circ{width:42px;height:42px;font-size:19px}
-  .memo{font-size:14px;line-height:17px} .lv{font-size:17px;line-height:24px;border-radius:7px;margin:2px 6px 0;padding-left:6px} .lv::before{width:5px} .hol{font-size:12px;line-height:13px}
+  .lv{font-size:17px;line-height:24px;border-radius:7px;margin:2px 6px 0;padding-left:6px} .lv::before{width:5px}
   .num{font-size:19px}
-  .stag{font-size:14px;line-height:21px;min-width:26px;padding:0 6px} body.round .stag{width:24px;min-width:24px}
   .sb{height:25px;margin:1px 6px 2px;font-size:16px;border-radius:7px;padding-left:7px} .sb::before{width:7px}
-  .sb.sm{height:22px;min-width:56px;margin:0 0 0 auto;font-size:14px;padding-left:10px;border-radius:6px} .sb.sm::before{width:5px} body.round .sb{width:28px;height:28px;font-size:14px} .top{padding:2px 8px 1px;min-height:26px} .cell{padding-bottom:3px}
+  .top{padding:2px 8px 1px;min-height:26px} .cell{padding-bottom:3px}
   .ml{font-size:18px;line-height:22px;padding:0 6px;margin-top:3px} .ml b{font-size:17px} .hn{font-size:12px;line-height:14px;padding:0 6px}
 }
 /* 전체 조 */
@@ -227,21 +211,6 @@ textarea{width:100%;min-height:96px;font-size:18px;padding:12px;border-radius:12
 .lsum .hd .syncst{margin-left:8px;font-weight:400}
 .lsum .hd .r{display:flex;align-items:baseline;gap:4px;min-width:0}
 .lsum .hd button{border:0;background:none;color:var(--sub);font-size:14px;padding:4px 0}
-.tiles{display:grid;grid-template-columns:repeat(var(--tn,3),1fr);gap:8px}
-@media (max-width:420px){ .tile{padding:8px 6px 8px 10px;box-shadow:inset 4px 0 0 var(--c)} .tile .nm i{display:none} .tile .v{font-size:23px} .tile .nm{font-size:13px} .tile .v small{font-size:12px} .tile .sn{font-size:10px;padding-left:3px} }
-.tile{background:var(--soft);border-radius:14px;padding:10px 12px;min-width:0}
-.tile .nm{font-size:14px;color:var(--sub);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
-.tile .nm i{width:10px;height:10px;border-radius:50%;flex:none}
-.tile .v{font-size:26px;font-weight:700;margin-top:3px;line-height:1.1;white-space:nowrap}
-.tile .v{display:flex;align-items:baseline}
-.tile .sn{margin-left:auto;padding-left:6px;font-size:12px;font-weight:400;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.tile .v small{font-size:14px;font-weight:400;color:var(--sub);margin-left:2px}
-.tile .v.zero{color:var(--sun)}
-.tile .s{font-size:12px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lline{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:14px;color:var(--sub);padding:2px 2px 0}
-.lline .lt1{color:var(--ink);font-size:14px}
-.lline .lmore{margin-left:auto;border:0;background:none;color:var(--accent);font-size:14px;padding:2px 0}
-.lline .syncst{margin-left:0}
 .lc{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
 .lc i{width:9px;height:9px;border-radius:50%;align-self:center}
 .lc b{color:var(--ink);font-size:17px} .lc b.zero{color:var(--sun)} .lc small{font-size:12px}
@@ -321,6 +290,7 @@ textarea{width:100%;min-height:96px;font-size:18px;padding:12px;border-radius:12
 .alist.editing{background:#eef4ff;border-radius:10px}
 .alist .an1 b{display:block;font-size:16px}
 .alist .an1 small{font-size:13px;color:var(--sub)}
+@media (max-width:600px){ .alist .an1 small{font-size:12px;letter-spacing:-.3px} }   /* 접은 화면: 설명 한 줄 */
 .alist .dd{font-size:15px;font-weight:700;color:#c2255c;white-space:nowrap}
 .alist .x{background:var(--soft)}
 .cell .ml.an{color:#c2255c;font-weight:600}
@@ -817,8 +787,7 @@ function renderLsum(){
   const list = S.types.filter(t => t.bar && !isCnt(t) && t.total!=null && t.total!=='');
   const el = document.getElementById('lsum');
   const st = `<span id="syncSt" class="syncst ${sc.state==='ok'?'ok':sc.state==='err'?'err':''}">${scAuth()?esc(sc.msg||''):''}</span>`;
-  const compact = true;   // 남은 휴가는 항상 한 줄 (달력 칸을 크게)
-  if (compact){
+  {
     // 한 줄 네모칸: 왼쪽 색 막대 + 이름 + 큰 숫자 (누르면 휴가 현황)
     // 펼친 화면에서만: 보이는 휴가들의 남은 갯수 합계 / 총 갯수 합계
     // 기간이 끝났거나 아직 시작 안 한 휴가(예: 장기 27.07.23 지나면)는 합계에서 뺌. 기준일 = 이번 달이면 오늘, 아니면 그 달 말일
@@ -845,16 +814,6 @@ function renderLsum(){
         return `<button class="lt2${live(t) ? '' : ' gone'}" title="${m+1}월까지 남은 ${esc(t.name)}${live(t) ? '' : ' (기간 끝)'}"><span class="n"><i style="background:${t.color}"></i>${esc(t.name)}</span><span class="v"><b class="${left<=0?'zero':''}">${fmtLeft(left)}</b><small class="tot">/${fmtN(t.total)}</small></span></button>`; }).join('')}</div>`;
     el.querySelectorAll('.lt2,.ct').forEach(b => b.onclick = openLeave); document.getElementById('lsMore').onclick = openLeave; fixWrap(); return;
   }
-  el.innerHTML = `<div class="hd"><span class="r"><b>${list.length?`${m+1}월까지 남은 휴가`:''}</b>${st}</span><button id="lsMore">휴가 현황 ›</button></div>
-    <div class="tiles" style="--tn:${Math.min(list.length,4)}">${list.map(t => {
-      const per = periodOf(t, endK);
-      const before = per.start && endK < per.start, after = per.end && startK > per.end;
-      const left = t.total - usedOf(t, endK, per);
-      const fresh = t.rep && per.start >= startK && per.start <= endK;   // 이 달에 새 기간 시작
-      return `<div class="tile" style="--c:${t.color}"><div class="nm"><i style="background:${t.color}"></i>${esc(t.name)}</div>
-        <div class="v${left<=0?' zero':''}">${fmtN(left)}<small>/${fmtN(t.total)}</small>${fresh?`<span class="sn">${+per.start.slice(5,7)}/${+per.start.slice(8)} 새로</span>`:before?'<span class="sn">시작 전</span>':after?'<span class="sn">기간 끝</span>':''}</div></div>`;
-    }).join('')}</div>`.replace('<div class="tiles"></div>', '');
-  document.getElementById('lsMore').onclick = openLeave;
 }
 // 전체 조: 주마다 날짜 줄 + 1~4조 줄
 function teamShift(t,Y,M,D){
@@ -891,7 +850,7 @@ function renderMy(){
   const {y,m} = cur;
   document.getElementById('ym').textContent = `${y}. ${pad(m+1)}`;
   const first = new Date(y,m,1).getDay(), last = new Date(y,m+1,0).getDate();
-  const rows = Math.min(5, Math.ceil((first+last)/7)), six = false;   // 항상 5주만: 6주째(예: 5/31)는 다음 달 화면 첫 줄에 나옴
+  const rows = Math.min(5, Math.ceil((first+last)/7));   // 항상 5주만: 6주째(예: 5/31)는 다음 달 화면 첫 줄에 나옴
   const cnt = {A:0,B:0,C:0,R:0};
   let h = '';
   for (let i=0; i<rows*7; i++){
@@ -902,9 +861,9 @@ function renderMy(){
     const isT = Y===T.y && M===T.m && D===T.d;
     const red = w===0 || !!hol;
     h += `<div class="cell${other?' other':''}${isT?' today':''}${hol?' hd':''}" data-k="${k}">
-      <div class="top"><span class="num ${red?'su':w===6?'sa':''}">${D}</span>${hol?`<span class="hin">${holNm(hol.name)}</span>`:''}${(() => { const ics = annOn(k).map(a => a.icon).filter(Boolean).map(ic => icSvg(ic)).join(''); const all = ics + (exDay(day) ? EX_SVG : ''); return all ? `<span class="anic">${all}</span>` : ''; })()}${six?`<span class="sb sm ${s}${chg?' chg':''}">${LABEL[s]}</span>`:''}</div>
+      <div class="top"><span class="num ${red?'su':w===6?'sa':''}">${D}</span>${hol?`<span class="hin">${holNm(hol.name)}</span>`:''}${(() => { const ics = annOn(k).map(a => a.icon).filter(Boolean).map(ic => icSvg(ic)).join(''); const all = ics + (exDay(day) ? EX_SVG : ''); return all ? `<span class="anic">${all}</span>` : ''; })()}</div>
       ${hol?`<div class="hn">${holNm(hol.name)}</div>`:''}
-      ${six?'':`<div class="sb ${s}${chg?' chg':''}">${LABEL[s]}</div>`}
+      <div class="sb ${s}${chg?' chg':''}">${LABEL[s]}</div>
       ${(day.leaves||[]).map(l => { const t = typeById(l.t); if (!t) return '';
         if (isCnt(t)){ const per = periodOf(t, k), inPer = !(per.start && k < per.start) && !(per.end && k > per.end);
           // 기간 안이면 그 기간에서 몇 번째, 기간 밖(시작 전·만료 뒤)이면 기간 상관없이 그날까지 몇 번째 (0회차 방지)
@@ -1296,10 +1255,10 @@ function annNext(a){
 const WD = ['일','월','화','수','목','금','토'];
 function annWhen(a){
   if (a.rep === 'o') return `${a.cal === 'l' ? '음력 ' : ''}${a.y}.${a.m}.${a.d}`;
-  if (a.rep === 'm') return `매월 ${a.d}일${a.bk ? ' · 쉬는 날이면 전 평일' : ''}`;
+  if (a.rep === 'm') return `매월 ${a.d}일`;   // ₩(월급)는 자동 앞당김 — '다음' 날짜에 앞당긴 날이 보임
   if (a.rep === 'w') return `매주 ${WD[new Date(a.y, a.m - 1, a.d).getDay()]}요일`;
   const yrs = a.y ? T.y - a.y + (annNext(a) && +annNext(a).slice(0, 4) > T.y ? 1 : 0) : 0;
-  return `매년 ${a.cal === 'l' ? '음력 ' : ''}${a.m}/${a.d}${a.y ? ` · ${a.y}년부터${yrs > 0 ? ` · ${yrs}년째` : ''}` : ''}`;
+  return `매년 ${a.cal === 'l' ? '음력 ' : ''}${a.m}/${a.d}${a.y && yrs > 0 ? ` · ${yrs}년째` : ''}`;   // 시작 연도는 눌러서 고치기에서 보임
 }
 let aCal = 's', aRep = 'y', aIcon = '🎂', aEdit = null, aBk = false, aIo = false;   // aEdit: 고치는 중인 디데이 번호
 function drawAnnForm(){
@@ -1319,7 +1278,7 @@ function drawAnnList(){
   document.getElementById('aList').innerHTML = list.length ? list.map((a, i) => {
     const nx = annNext(a); let dd = '';
     if (nx){ const [y, m, d] = nx.split('-').map(Number), diff = dn(y, m - 1, d) - today; dd = diff === 0 ? 'D-day' : diff > 0 ? 'D-' + diff : 'D+' + (-diff); }
-    return `<div class="alist${aEdit === i ? ' editing' : ''}"><span class="ic" style="background:${a.icon ? icTint(a.icon) : 'var(--soft)'}">${a.icon ? icSvg(a.icon) : '◆'}</span><div class="an1" data-aed="${i}" title="눌러서 고치기"><b>${esc(a.name)}</b><small>${annWhen(a)}${nx && a.rep !== 'o' ? ` · 다음 ${+nx.slice(5,7)}/${+nx.slice(8)}` : ''}${a.io ? ' · 달력엔 아이콘만' : ''}</small></div>
+    return `<div class="alist${aEdit === i ? ' editing' : ''}"><span class="ic" style="background:${a.icon ? icTint(a.icon) : 'var(--soft)'}">${a.icon ? icSvg(a.icon) : '◆'}</span><div class="an1" data-aed="${i}" title="눌러서 고치기"><b>${esc(a.name)}</b><small>${annWhen(a)}${nx && a.rep !== 'o' && !(a.rep === 'y' && a.cal === 's' && +nx.slice(5,7) === a.m && +nx.slice(8) === a.d) ? ` · ${a.cal === 'l' ? '양력' : '다음'} ${+nx.slice(5,7)}/${+nx.slice(8)}` : ''}${a.io ? ' · 아이콘만' : ''}</small></div>
       <span class="dd">${dd}</span><button class="mv" data-mv="${i}" data-dir="-1" aria-label="위로">↑</button><button class="mv" data-mv="${i}" data-dir="1" aria-label="아래로">↓</button><button class="x" data-adel="${i}" aria-label="지우기">×</button></div>`;
   }).join('') : '<div class="small">아직 없어요</div>';
 }
@@ -1468,13 +1427,6 @@ async function writeFile(blob, name){
   } finally { setTimeout(() => { writing = false; }, 800); }
 }
 async function saveFile(){ if (await writeFile(bkBlob(), bkName())) markBackup(); }
-async function shareFile(){
-  const file = new File([bkBlob()], bkName(), {type:'application/json'});
-  if (navigator.canShare && navigator.canShare({files:[file]})){
-    try { await navigator.share({files:[file], title:'교대달력 백업'}); markBackup(); }
-    catch(e){ if (e.name !== 'AbortError') saveFile(); }
-  } else saveFile();
-}
 function drawBk(){
   // 며칠 전: 시간 차가 아니라 날짜로 셈 (어제 밤 백업을 오늘 보면 '1일 전')
   const days = S.backupAt ? (() => { const b = new Date(S.backupAt); return dn(T.y, T.m, T.d) - dn(b.getFullYear(), b.getMonth(), b.getDate()); })() : null;
