@@ -945,6 +945,28 @@ function openDay(k){
   drawEd(); drawMemos();
   document.getElementById('daySheet').classList.add('show');
 }
+// 회사 규칙: 교대케어는 A·B 근무일, 야간케어는 C 근무일에만 쓸 수 있음 (이름으로 구분)
+function shiftOk(t, s){
+  const n = (t && t.name) || '';
+  if (n.includes('교대케어')) return s === 'A' || s === 'B';
+  if (n.includes('야간케어')) return s === 'C';
+  return true;
+}
+const isCare = t => !!t && /교대케어|야간케어/.test(t.name || '');
+const nOfK = k => { const [y, m, d] = k.split('-').map(Number); return dn(y, m - 1, d); };
+// 그날이 속한 근무 묶음(원래 교대표에서 같은 근무가 이어진 날들, 보통 6일)의 [시작, 끝]
+function blockOf(k){
+  const n = nOfK(k), s = shiftOf(S.team, n); let a = n, b = n;
+  while (a - n > -10 && shiftOf(S.team, a - 1) === s) a--;
+  while (b - n < 10 && shiftOf(S.team, b + 1) === s) b++;
+  return [kOfN(a), kOfN(b)];
+}
+// 같은 묶음의 다른 날에 이미 이 케어를 넣었으면 그 날짜
+function careUsedIn(t, k){
+  const [a, b] = blockOf(k);
+  for (const [dk, day] of Object.entries(S.days)) if (dk >= a && dk <= b && dk !== k && (day.leaves || []).some(l => l.t === t.id)) return dk;
+  return '';
+}
 function drawEd(){
   const base = (() => { const h = holOf(ed.Y,ed.M,ed.D);
     return shiftOf(S.team, dn(ed.Y,ed.M,ed.D)); })();
@@ -968,7 +990,8 @@ function drawEd(){
       <button class="x" data-step="1" data-i="${i}" aria-label="1시간 더하기">+</button>
       <button class="x" data-del="${i}" aria-label="빼기">×</button></div>
       <div class="qh">${[1,2,4].map(h => `<button data-q="${h}" data-i="${i}">${h}시간</button>`).join('')}<button data-q="day" data-i="${i}">하루</button></div>`; }).join('');
-  document.getElementById('dTypes').innerHTML = S.types.filter(t => !t.hide).map(t =>
+  const dayShift = ed.shift || base;
+  document.getElementById('dTypes').innerHTML = S.types.filter(t => !t.hide && shiftOk(t, dayShift)).map(t =>
     `<button class="chip" data-t="${t.id}"><span class="d" style="background:${t.color}"></span>${esc(t.name)}</button>`).join('')
     + `<button class="chip exc${ed.ex ? ' on' : ''}" data-ex="1">${EX_SVG}운동함</button>`;
 }
@@ -1002,6 +1025,15 @@ document.getElementById('dTypes').onclick = e => { if (e.target.closest('[data-e
       return;
     }
   }
+  // 교대케어·야간케어는 한 근무 묶음(같은 근무 6일) 안에서 한 번만
+  if (isCare(ct) && !ed.leaves.some(l => l.t === ct.id)){
+    const used = careUsedIn(ct, ed.k);
+    if (used){
+      const [bs, be] = blockOf(ed.k), md = k => `${+k.slice(5,7)}/${+k.slice(8)}`;
+      alert(`${ct.name}는 한 근무(6일)에 한 번만 쓸 수 있어요.\n이번 ${LABEL[shiftOf(S.team, nOfK(ed.k))]} 근무(${md(bs)}~${md(be)})에는 ${md(used)}에 이미 넣었어요.`);
+      return;
+    }
+  }
   if (!ed.leaves.some(l => l.t===b.dataset.t) && leaveOk(b.dataset.t, 1)) ed.leaves.push({t:b.dataset.t, n:1}); drawEd(); };
 document.getElementById('dLeaves').addEventListener('change', e => {
   const h = e.target.closest('[data-cth]'), m = e.target.closest('[data-ctmm]'); if (!h && !m) return;
@@ -1024,6 +1056,10 @@ document.getElementById('dLeaves').onclick = e => {
 document.getElementById('dSave').onclick = () => {
   const memo = joinMemo(ed.memos, ed.manual);
   const leaves = ed.leaves.filter(l => l.n>0);
+  // 근무를 바꿔서 교대케어·야간케어가 맞지 않게 됐으면 한 번 물어봄
+  const dayShift = ed.shift || shiftOf(S.team, dn(ed.Y, ed.M, ed.D));
+  const bad = leaves.map(l => typeById(l.t)).filter(t => t && !shiftOk(t, dayShift));
+  if (bad.length && !confirm(`${bad.map(t => t.name).join('·')}는 ${bad.some(t => t.name.includes('야간')) ? 'C 근무일' : 'A·B 근무일'}에만 쓸 수 있어요.\n이 날은 ${LABEL[dayShift]} 근무예요. 그래도 저장할까요?`)) return;
   if (!memo && !leaves.length && !ed.shift && !ed.ex) delete S.days[ed.k];
   else { S.days[ed.k] = {memo, leaves, shift: ed.shift}; if (ed.ex) S.days[ed.k].ex = 1;
     const cm = {}; leaves.forEach(l => { if (ed.ctm[l.t]) cm[l.t] = ed.ctm[l.t]; }); const cs = ctmStr(cm); if (cs) S.days[ed.k].ctm = cs; }
