@@ -1468,7 +1468,8 @@ function drawBk(){
   const days = S.backupAt ? (() => { const b = new Date(S.backupAt); return dn(T.y, T.m, T.d) - dn(b.getFullYear(), b.getMonth(), b.getDate()); })() : null;
   const info = document.getElementById('sBkInfo');
   if (info) info.textContent = S.backupAt ? `마지막 ${new Date(S.backupAt).toLocaleDateString('ko-KR')} (${days ? days + '일 전' : '오늘'})` : '아직 안 했어요';
-  const need = !syncedNow() && S.editedAt && (!S.backupAt || S.editedAt > S.backupAt) && (!S.backupAt ? Date.now()-S.editedAt > 864e5 : days >= 7);
+  // GitHub 자동 저장이 연결돼 있으면 안내하지 않음 (자동 저장 + 폰 안 자동 백업이 있음). 연결 안 됐을 때만 '파일로 저장' 7일 알림
+  const need = !scAuth() && S.editedAt && (!S.backupAt || S.editedAt > S.backupAt) && (!S.backupAt ? Date.now()-S.editedAt > 864e5 : days >= 7);
   document.getElementById('bkMsg').textContent = S.backupAt ? `백업한 지 ${days}일 지났어요` : '아직 백업을 안 했어요';
   document.getElementById('bkBar').classList.toggle('show', !!need);
 }
