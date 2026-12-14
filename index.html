@@ -1034,7 +1034,15 @@ document.getElementById('dTypes').onclick = e => { if (e.target.closest('[data-e
       return;
     }
   }
-  if (!ed.leaves.some(l => l.t===b.dataset.t) && leaveOk(b.dataset.t, 1)) ed.leaves.push({t:b.dataset.t, n:1}); drawEd(); };
+  if (ed.leaves.some(l => l.t===b.dataset.t)) return;
+  // 휴가는 한 날 합쳐서 하루까지: 남은 만큼만 넣고, 하나도 안 남았으면 막음
+  let n = 1;
+  if (!isCnt(ct)){ n = Math.round((1 - dayLv(-1)) * 1000) / 1000; if (n <= 1e-9){ overDay(); return; } }
+  if (leaveOk(b.dataset.t, n)) ed.leaves.push({t:b.dataset.t, n}); drawEd(); };
+// 이 날 넣은 휴가 합계(일, 횟수권 제외). skip번째는 빼고 셈
+const dayLv = skip => ed.leaves.reduce((a, l, i) => i === skip || isCnt(typeById(l.t)) ? a : a + l.n, 0);
+const overDay = () => { const has = ed.leaves.filter(l => !isCnt(typeById(l.t)) && l.n > 0).map(l => `${typeById(l.t).name} ${l.n >= 1 && Math.abs(l.n - Math.round(l.n)) < 1e-9 ? l.n + '일' : fmtDH(l.n)}`);
+  alert(`하루 휴가일수 초과\n\n한 날 휴가는 합쳐서 하루(${dayH()}시간)까지예요.` + (has.length ? `\n지금 넣은 휴가: ${has.join(' + ')}` : '')); };
 document.getElementById('dLeaves').addEventListener('change', e => {
   const h = e.target.closest('[data-cth]'), m = e.target.closest('[data-ctmm]'); if (!h && !m) return;
   const id = (h || m).dataset.cth || (h || m).dataset.ctmm, row = e.target.closest('.tsel');
@@ -1046,16 +1054,18 @@ document.getElementById('dLeaves').onclick = e => {
   if (cc){ delete ed.ctm[cc.dataset.ctclr]; drawEd(); return; }
   const del = e.target.closest('[data-del]'), st = e.target.closest('[data-step]'), q = e.target.closest('[data-q]');
   if (del){ ed.leaves.splice(+del.dataset.del,1); drawEd(); return; }
-  const lt = (st || q) && ed.leaves[+(st || q).dataset.i];
-  const unit = lt && isCnt(typeById(lt.t)) ? 1 : 1 / dayH();   // 1시간 = 하루의 1/8, 횟수권은 1회
-  if (st){ const l = ed.leaves[+st.dataset.i], v = Math.max(unit, Math.round((l.n + (+st.dataset.step) * unit) * 1000) / 1000);
-    if (v <= l.n || leaveOk(l.t, v)) l.n = v; drawEd(); return; }
-  if (q){ const l = ed.leaves[+q.dataset.i], v = q.dataset.q === 'day' ? 1 : Math.round(+q.dataset.q * unit * 1000) / 1000;
-    if (v <= l.n || leaveOk(l.t, v)) l.n = v; drawEd(); }
+  const i = +(st || q || {dataset:{}}).dataset.i, lt = (st || q) && ed.leaves[i];
+  const cnt = lt && isCnt(typeById(lt.t)), unit = cnt ? 1 : 1 / dayH();   // 1시간 = 하루의 1/8, 횟수권은 1회
+  const over = v => !cnt && v > lt.n && dayLv(i) + v > 1 + 1e-9 && (overDay(), true);
+  if (st){ const l = lt, v = Math.max(unit, Math.round((l.n + (+st.dataset.step) * unit) * 1000) / 1000);
+    if (!over(v) && (v <= l.n || leaveOk(l.t, v))) l.n = v; drawEd(); return; }
+  if (q){ const l = lt, v = q.dataset.q === 'day' ? 1 : Math.round(+q.dataset.q * unit * 1000) / 1000;
+    if (!over(v) && (v <= l.n || leaveOk(l.t, v))) l.n = v; drawEd(); }
 };
 document.getElementById('dSave').onclick = () => {
   const memo = joinMemo(ed.memos, ed.manual);
   const leaves = ed.leaves.filter(l => l.n>0);
+  if (dayLv(-1) > 1 + 1e-9){ overDay(); return; }
   // 근무를 바꿔서 교대케어·야간케어가 맞지 않게 됐으면 한 번 물어봄
   const dayShift = ed.shift || shiftOf(S.team, dn(ed.Y, ed.M, ed.D));
   const bad = leaves.map(l => typeById(l.t)).filter(t => t && !shiftOk(t, dayShift));
